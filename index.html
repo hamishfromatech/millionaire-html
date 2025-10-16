@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta
+            name="description"
+            content="Who Wants to Be a Millionaire game with 16 questions and a $2 million prize"
+        />
+        <meta name="theme-color" content="#1e3a8a" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta
+            name="apple-mobile-web-app-status-bar-style"
+            content="black-translucent"
+        />
+        <meta name="apple-mobile-web-app-title" content="Millionaire Game" />
+        <title>Who Wants to Be a Millionaire</title>
+
+        <!-- PWA Icons -->
+        <link
+            rel="icon"
+            type="image/png"
+            href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNiIgZmlsbD0iIzFlM2E4YSIvPgo8dGV4dCB4PSIxNiIgeT0iMjAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiNmNTk5MGIiPiQ8L3RleHQ+Cjwvc3ZnPgo="
+        />
+        <link
+            rel="apple-touch-icon"
+            href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgwIiBoZWlnaHQ9IjE4MCIgdmlld0JveD0iMCAwIDE4MCAxODAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxODAiIGhlaWdodD0iMTgwIiByeD0iMjAiIGZpbGw9IiMxZTNhOGEiLz4KPHR5bGU+CnR5eHQgeD0iOTAiIHk9IjEwMCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjcyIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2Y1OTkwYiI+JChjaXJjdWxhdXIpPC90cy9zdmc+Cg=="
+        />
+
+        <!-- Basecoat CSS CDN Setup -->
+        <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/basecoat-css@0.3.1/dist/basecoat.cdn.min.css"
+        />
+        <script
+            src="https://cdn.jsdelivr.net/npm/basecoat-css@0.3.1/dist/js/all.min.js"
+            defer
+        ></script>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap"
+            rel="stylesheet"
+        />
+
+        <style>
+            /* Final Answer Modal Premium Styling */
+            .final-answer-modal::backdrop {
+                background-color: rgba(0, 0, 0, 0.85) !important;
+                backdrop-filter: blur(8px);
+            }
+
+            .final-answer-modal article {
+                background: linear-gradient(135deg, #1e3a8a 0%, #0f2361 100%) !important;
+                border: 3px solid #f59e0b !important;
+                box-shadow:
+                    0 20px 40px rgba(0, 0, 0, 0.5),
+                    0 0 30px rgba(245, 158, 11, 0.4) !important;
+                border-radius: 16px !important;
+                padding: 32px !important;
+                max-width: 500px;
+                width: 90%;
+                animation: modalSlideIn 0.4s ease-out;
+            }
+
+            .final-answer-modal article h2 {
+                color: #fbbf24 !important;
+                text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+            }
+
+            .final-answer-modal article p {
+                color: #e5e7eb !important;
+            }
+
+            .final-answer-modal header {
+                position: relative;
+                border-bottom: 2px solid rgba(245, 158, 11, 0.4) !important;
+                padding-bottom: 16px !important;
+                margin-bottom: 24px !important;
+            }
+
+            .final-answer-modal header .btn-icon {
+                position: absolute;
+                top: -8px;
+                right: -8px;
+                background: rgba(229, 62, 62, 0.9) !important;
+                color: white !important;
+                border: 2px solid rgba(245, 158, 11, 0.3) !important;
+                transition: all 0.3s ease;
+            }
+
+            .final-answer-modal header .btn-icon:hover {
+                background: rgba(229, 62, 62, 1) !important;
+                transform: scale(1.05);
+            }
+
+            .final-answer-modal footer {
+                border-top: 2px solid rgba(245, 158, 11, 0.4) !important;
+                padding-top: 24px !important;
+                margin-top: 24px !important;
+                display: flex !important;
+                justify-content: center !important;
+                gap: 12px !important;
+            }
+
+            @keyframes modalSlideIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(-20px) scale(0.95);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0) scale(1);
+                }
+            }
+
+            /* Custom styles to complement Basecoat */
+            body {
+                font-family: "Roboto", sans-serif;
+                background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+                color: white;
+                overflow-x: hidden;
+                will-change: transform;
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+            }
+
+            /* Premium background effect */
+            body::before {
+                content: "";
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background:
+                    radial-gradient(
+                        circle at 20% 30%,
+                        rgba(59, 130, 246, 0.15) 0%,
+                        transparent 20%
+                    ),
+                    radial-gradient(
+                        circle at 80% 70%,
+                        rgba(139, 92, 246, 0.15) 0%,
+                        transparent 20%
+                    ),
+                    url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><circle cx="50" cy="50" r="1" fill="rgba(255,255,255,0.1)"/></svg>');
+                pointer-events: none;
+                z-index: -1;
+                opacity: 0.8;
+            }
+
+            .game-title {
+                text-shadow: 0 0 15px rgba(255, 215, 0, 0.7);
+                background: linear-gradient(
+                    to right,
+                    #f59e0b,
+                    #fbbf24,
+                    #f59e0b
+                );
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+                font-weight: 800;
+                letter-spacing: 2px;
+                animation: titleShimmer 3s ease-in-out infinite;
+            }
+
+            @keyframes titleShimmer {
+                0%, 100% {
+                    filter: brightness(1);
+                }
+                50% {
+                    filter: brightness(1.3);
+                }
+            }
+
+            /* Intro Logo Styling */
+            .intro-logo {
+                filter: drop-shadow(0 0 30px rgba(251, 191, 36, 0.5));
+                animation: logoFloat 3s ease-in-out infinite;
+            }
+
+            @keyframes logoFloat {
+                0%, 100% {
+                    transform: translateY(0px) scale(1);
+                }
+                50% {
+                    transform: translateY(-15px) scale(1.05);
+                }
+            }
+
+            #intro-screen {
+                position: relative;
+                overflow: hidden;
+                animation: fadeIn 0.8s ease-in;
+            }
+
+            #intro-screen.fade-out {
+                animation: fadeOutScale 1.5s ease-out forwards;
+            }
+
+            #game-screen {
+                opacity: 0;
+            }
+
+            #game-screen:not(.hidden) {
+                opacity: 1;
+            }
+
+            #game-screen.fade-in {
+                animation: fadeInUp 1.5s ease-out forwards;
+                opacity: 0;
+            }
+
+            @keyframes fadeOutScale {
+                0% {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+                100% {
+                    opacity: 0;
+                    transform: scale(0.9);
+                }
+            }
+
+            @keyframes fadeInUp {
+                0% {
+                    opacity: 0;
+                    transform: translateY(30px);
+                }
+                100% {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                }
+                to {
+                    opacity: 1;
+                }
+            }
+
+            /* Transition overlay */
+            .transition-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0f172a 100%);
+                z-index: 9999;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                animation: fadeIn 0.5s ease-in;
+            }
+
+            .transition-overlay.fade-out-overlay {
+                animation: fadeOut 0.8s ease-out forwards;
+            }
+
+            @keyframes fadeOut {
+                from {
+                    opacity: 1;
+                }
+                to {
+                    opacity: 0;
+                }
+            }
+
+            .loading-spinner {
+                width: 60px;
+                height: 60px;
+                border: 4px solid rgba(251, 191, 36, 0.3);
+                border-top: 4px solid #fbbf24;
+                border-radius: 50%;
+                animation: spin 1s linear infinite;
+            }
+
+            @keyframes spin {
+                0% {
+                    transform: rotate(0deg);
+                }
+                100% {
+                    transform: rotate(360deg);
+                }
+            }
+
+            #intro-screen::before {
+                content: "";
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: 600px;
+                height: 600px;
+                background: radial-gradient(circle, rgba(251, 191, 36, 0.15) 0%, transparent 70%);
+                transform: translate(-50%, -50%);
+                animation: pulseGlow 4s ease-in-out infinite;
+                pointer-events: none;
+            }
+
+            @keyframes pulseGlow {
+                0%, 100% {
+                    opacity: 0.3;
+                    transform: translate(-50%, -50%) scale(1);
+                }
+                50% {
+                    opacity: 0.6;
+                    transform: translate(-50%, -50%) scale(1.1);
+                }
+            }
+
+            /* Basecoat button customizations for game theme */
+            .btn:not(.answer-btn),
+            .btn-lg:not(.answer-btn),
+            .btn-outline:not(.answer-btn) {
+                background: linear-gradient(
+                    135deg,
+                    #3b82f6,
+                    #1e40af
+                ) !important;
+                color: white !important;
+                border: 2px solid #60a5fa !important;
+                box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4) !important;
+                transition: all 0.3s ease !important;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .btn:not(.answer-btn):hover,
+            .btn-lg:not(.answer-btn):hover,
+            .btn-outline:not(.answer-btn):hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 25px rgba(59, 130, 246, 0.6) !important;
+                background: linear-gradient(
+                    135deg,
+                    #4f8ef7,
+                    #2563eb
+                ) !important;
+            }
+
+            .btn:not(.answer-btn)::before,
+            .btn-lg:not(.answer-btn)::before {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(
+                    90deg,
+                    transparent,
+                    rgba(255, 255, 255, 0.2),
+                    transparent
+                );
+                transition: left 0.6s;
+            }
+
+            .btn:not(.answer-btn):hover::before,
+            .btn-lg:not(.answer-btn):hover::before {
+                left: 100%;
+            }
+
+            .btn-outline:not(.answer-btn) {
+                background: transparent !important;
+                color: #60a5fa !important;
+            }
+
+            .btn-outline:not(.answer-btn):hover {
+                background: rgba(59, 130, 246, 0.2) !important;
+            }
+
+            /* Answer button variants using Basecoat button-secondary */
+            .answer-btn {
+                min-height: 70px !important;
+                text-align: left !important;
+                padding: 20px 28px !important;
+                white-space: normal !important;
+                word-wrap: break-word !important;
+                transition: all 0.3s ease !important;
+                font-weight: 600 !important;
+                font-size: 1.125rem !important;
+                line-height: 1.5 !important;
+                background: rgba(30, 58, 138, 0.6) !important;
+                border: 2px solid rgba(59, 130, 246, 0.4) !important;
+                color: white !important;
+                border-radius: 12px !important;
+                backdrop-filter: blur(10px);
+            }
+
+            .answer-btn:hover:not(.disabled):not(.correct):not(.incorrect) {
+                border-color: #60a5fa !important;
+                background: rgba(59, 130, 246, 0.3) !important;
+                transform: translateX(8px);
+                box-shadow: 0 4px 20px rgba(59, 130, 246, 0.3) !important;
+            }
+
+            .answer-btn.selected {
+                background: linear-gradient(
+                    135deg,
+                    #f59e0b,
+                    #d97706
+                ) !important;
+                border-color: #fbbf24 !important;
+                color: white !important;
+                box-shadow: 0 6px 20px rgba(251, 191, 36, 0.5) !important;
+                transform: translateX(8px);
+            }
+
+            .answer-btn.correct {
+                background: linear-gradient(
+                    135deg,
+                    #10b981,
+                    #059669
+                ) !important;
+                border-color: #34d399 !important;
+                color: white !important;
+                box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5) !important;
+                animation: correctPulse 0.6s ease !important;
+            }
+
+            .answer-btn.incorrect {
+                background: linear-gradient(
+                    135deg,
+                    #ef4444,
+                    #dc2626
+                ) !important;
+                border-color: #f87171 !important;
+                color: white !important;
+                box-shadow: 0 6px 20px rgba(239, 68, 68, 0.5) !important;
+                animation: shake 0.5s ease !important;
+            }
+
+            .answer-btn.disabled {
+                opacity: 0.3 !important;
+                cursor: not-allowed !important;
+                background-color: rgba(107, 114, 128, 0.3) !important;
+                border-color: rgba(156, 163, 175, 0.3) !important;
+            }
+
+            /* Card customizations */
+            .card {
+                background: rgba(30, 58, 138, 0.9) !important;
+                backdrop-filter: blur(10px);
+                border: 2px solid rgba(59, 130, 246, 0.4) !important;
+                box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4) !important;
+                border-radius: 16px !important;
+                padding: 24px !important;
+            }
+
+            .card header {
+                background: transparent;
+                border-bottom: 2px solid rgba(59, 130, 246, 0.3);
+                padding-bottom: 20px !important;
+                margin-bottom: 20px !important;
+            }
+
+            .card section {
+                padding: 0 !important;
+            }
+
+            /* Money ladder styling */
+            #money-ladder {
+                max-height: 600px;
+                overflow-y: auto;
+                scrollbar-width: thin;
+                scrollbar-color: #3b82f6 rgba(30, 58, 138, 0.5);
+                padding: 4px;
+            }
+
+            #money-ladder::-webkit-scrollbar {
+                width: 8px;
+            }
+
+            #money-ladder::-webkit-scrollbar-track {
+                background: rgba(30, 58, 138, 0.5);
+                border-radius: 4px;
+            }
+
+            #money-ladder::-webkit-scrollbar-thumb {
+                background: #3b82f6;
+                border-radius: 4px;
+            }
+
+            .money-level {
+                padding: 14px 20px;
+                margin: 0;
+                border-radius: 10px;
+                font-weight: 700;
+                font-size: 1.1rem;
+                transition: all 0.3s ease;
+                border: 2px solid rgba(59, 130, 246, 0.2);
+                text-align: center;
+                position: relative;
+                background: rgba(30, 58, 138, 0.4);
+                color: #93c5fd;
+            }
+
+            .money-level.current {
+                background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+                color: white !important;
+                font-weight: 900;
+                font-size: 1.3rem;
+                box-shadow: 0 6px 20px rgba(251, 191, 36, 0.6);
+                transform: scale(1.08);
+                border: 2px solid #fbbf24;
+                z-index: 10;
+            }
+
+            .money-level.milestone {
+                border: 2px solid #10b981;
+                background: rgba(16, 185, 129, 0.15);
+                color: #6ee7b7;
+                font-weight: 800;
+            }
+
+            .money-level.completed {
+                opacity: 0.5;
+                background: rgba(34, 197, 94, 0.1);
+                color: #6ee7b7;
+                border-color: rgba(16, 185, 129, 0.3);
+            }
+
+            /* Lifeline buttons customization */
+            .lifeline-btn {
+                padding: 10px 16px !important;
+                background: linear-gradient(
+                    135deg,
+                    #6366f1,
+                    #4f46e5
+                ) !important;
+                border: 2px solid #818cf8 !important;
+                color: white !important;
+                border-radius: 8px !important;
+                font-weight: 600 !important;
+                font-size: 0.875rem !important;
+                transition: all 0.3s ease !important;
+                position: relative;
+                overflow: hidden;
+                min-width: 100px;
+            }
+
+            .lifeline-btn:hover:not(.used) {
+                background: linear-gradient(
+                    135deg,
+                    #8b5cf6,
+                    #7c3aed
+                ) !important;
+                border-color: #a78bfa !important;
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(139, 92, 246, 0.5) !important;
+            }
+
+            .lifeline-btn.used {
+                opacity: 0.4 !important;
+                cursor: not-allowed !important;
+                background: linear-gradient(
+                    135deg,
+                    #374151,
+                    #1f2937
+                ) !important;
+                border-color: #4b5563 !important;
+                pointer-events: none;
+            }
+
+            /* Dialog/Modal customizations */
+            .dialog {
+                background: transparent !important;
+                border: none !important;
+            }
+
+            .dialog::backdrop {
+                background-color: rgba(0, 0, 0, 0.75) !important;
+                backdrop-filter: blur(8px);
+            }
+
+            .dialog article {
+                background: linear-gradient(135deg, #1e3a8a 0%, #0f2361 100%) !important;
+                color: white !important;
+                border: 2px solid rgba(59, 130, 246, 0.5) !important;
+                border-radius: 16px !important;
+                padding: 32px !important;
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5) !important;
+            }
+
+            .dialog article h2 {
+                color: #fbbf24 !important;
+                font-size: 1.875rem !important;
+                font-weight: 700 !important;
+                margin-bottom: 0.5rem !important;
+            }
+
+            .dialog article p {
+                color: #e5e7eb !important;
+                font-size: 1.125rem !important;
+            }
+
+            .dialog header {
+                border-bottom: 1px solid rgba(59, 130, 246, 0.3) !important;
+                padding-bottom: 1rem !important;
+                margin-bottom: 1.5rem !important;
+            }
+
+            .dialog section {
+                color: white !important;
+            }
+
+            .dialog footer {
+                border-top: 1px solid rgba(59, 130, 246, 0.3) !important;
+                padding-top: 1.5rem !important;
+                margin-top: 1.5rem !important;
+                display: flex !important;
+                justify-content: center !important;
+                gap: 1rem !important;
+            }
+
+            .dialog footer .btn {
+                background: linear-gradient(135deg, #3b82f6, #2563eb) !important;
+                color: white !important;
+                border: none !important;
+                padding: 12px 24px !important;
+                border-radius: 8px !important;
+                font-weight: 600 !important;
+                cursor: pointer !important;
+            }
+
+            .dialog footer .btn:hover {
+                background: linear-gradient(135deg, #2563eb, #1d4ed8) !important;
+            }
+
+            .dialog footer .btn-outline {
+                background: transparent !important;
+                color: #60a5fa !important;
+                border: 2px solid #60a5fa !important;
+                padding: 10px 22px !important;
+                border-radius: 8px !important;
+                font-weight: 600 !important;
+                cursor: pointer !important;
+            }
+
+            .dialog footer .btn-outline:hover {
+                background: rgba(59, 130, 246, 0.2) !important;
+                border-color: #93c5fd !important;
+            }
+
+            /* Custom Questions Modal Styling */
+            #custom-questions-modal textarea:focus,
+            #custom-questions-modal input:focus {
+                outline: none;
+                border-color: #60a5fa !important;
+                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+            }
+
+            #custom-questions-modal textarea::placeholder,
+            #custom-questions-modal input::placeholder {
+                color: rgba(255, 255, 255, 0.5);
+            }
+
+            /* Custom badge for money display */
+            .money-badge {
+                background: linear-gradient(
+                    135deg,
+                    #10b981,
+                    #059669
+                ) !important;
+                color: white !important;
+                font-size: 2rem;
+                font-weight: 900;
+                padding: 16px 32px;
+                box-shadow: 0 8px 25px rgba(16, 185, 129, 0.5);
+                border: 2px solid #34d399;
+                letter-spacing: 1px;
+            }
+
+            /* Phone call animation */
+            .phone-call-animation {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.95);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                z-index: 2000;
+                animation: fadeIn 0.3s ease-out;
+            }
+
+            .phone-avatar {
+                width: 150px;
+                height: 150px;
+                border-radius: 50%;
+                background: linear-gradient(135deg, #3b82f6, #2563eb);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin-bottom: 30px;
+                border: 4px solid #60a5fa;
+                box-shadow: 0 0 40px rgba(59, 130, 246, 0.8);
+                animation: phonePulse 1.5s infinite;
+                overflow: hidden;
+                position: relative;
+            }
+
+            @keyframes phonePulse {
+                0%, 100% {
+                    transform: scale(1);
+                    box-shadow: 0 0 40px rgba(59, 130, 246, 0.8);
+                }
+                50% {
+                    transform: scale(1.05);
+                    box-shadow: 0 0 60px rgba(59, 130, 246, 1);
+                }
+            }
+
+            .phone-status {
+                font-size: 1.75rem;
+                margin-bottom: 15px;
+                color: white;
+                font-weight: 600;
+            }
+
+            .phone-timer {
+                font-size: 1.5rem;
+                color: #60a5fa;
+                font-weight: 700;
+                margin-top: 10px;
+            }
+
+            .call-waves {
+                position: absolute;
+                width: 200px;
+                height: 200px;
+                border-radius: 50%;
+                border: 3px solid rgba(59, 130, 246, 0.6);
+                animation: callWaves 2s infinite;
+            }
+
+            .call-waves:nth-child(2) {
+                animation-delay: 0.5s;
+            }
+
+            .call-waves:nth-child(3) {
+                animation-delay: 1s;
+            }
+
+            @keyframes callWaves {
+                0% {
+                    transform: scale(0.5);
+                    opacity: 1;
+                }
+                100% {
+                    transform: scale(2.5);
+                    opacity: 0;
+                }
+            }
+
+            /* Audience poll styling */
+            .audience-bar {
+                text-align: center;
+                padding: 8px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .bar-container {
+                height: 120px;
+                background: rgba(30, 58, 138, 0.5);
+                border-radius: 4px;
+                margin: 8px 0;
+                position: relative;
+                overflow: hidden;
+                border: 1px solid rgba(59, 130, 246, 0.3);
+                width: 50px;
+            }
+
+            .bar {
+                position: absolute;
+                bottom: 0;
+                width: 100%;
+                background: linear-gradient(to top, #60a5fa, #3b82f6);
+                transition: height 1s ease;
+                border-radius: 4px 4px 0 0;
+            }
+
+            .bar-label {
+                font-weight: 700;
+                font-size: 1.2rem;
+                color: #60a5fa;
+            }
+
+            .bar-percent {
+                font-weight: 600;
+                color: #fbbf24;
+                margin-top: 4px;
+            }
+
+            /* Animations */
+            @keyframes correctPulse {
+                0%,
+                100% {
+                    transform: scale(1);
+                }
+                50% {
+                    transform: scale(1.1);
+                }
+            }
+
+            @keyframes shake {
+                0%,
+                100% {
+                    transform: translateX(0);
+                }
+                25% {
+                    transform: translateX(-10px);
+                }
+                75% {
+                    transform: translateX(10px);
+                }
+            }
+
+            .pulse-effect {
+                animation: pulse 2s infinite;
+                position: relative;
+                overflow: hidden;
+                transition: all 0.3s ease;
+            }
+
+            .pulse-effect::before {
+                content: "";
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: 0;
+                height: 0;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.3);
+                transform: translate(-50%, -50%);
+                transition: width 0.6s, height 0.6s;
+            }
+
+            .pulse-effect:hover::before {
+                width: 300px;
+                height: 300px;
+            }
+
+            .pulse-effect:hover {
+                transform: translateY(-3px) !important;
+                box-shadow: 0 15px 50px rgba(16, 185, 129, 0.8) !important;
+            }
+
+            @keyframes pulse {
+                0%,
+                100% {
+                    box-shadow: 0 10px 40px rgba(16, 185, 129, 0.6);
+                }
+                50% {
+                    box-shadow: 0 10px 50px rgba(16, 185, 129, 0.8);
+                }
+            }
+
+            .money-animation {
+                position: fixed;
+                font-size: 2rem;
+                font-weight: 800;
+                color: #fbbf24;
+                pointer-events: none;
+                z-index: 1000;
+                animation: floatUp 2s ease-out forwards;
+            }
+
+            @keyframes floatUp {
+                0% {
+                    opacity: 1;
+                    transform: translateY(0) scale(1);
+                }
+                100% {
+                    opacity: 0;
+                    transform: translateY(-100px) scale(1.5);
+                }
+            }
+
+            /* Responsive adjustments */
+            @media (max-width: 768px) {
+                .game-title {
+                    font-size: 2rem !important;
+                }
+                .answer-btn {
+                    min-height: 60px !important;
+                    font-size: 1rem !important;
+                    padding: 16px 20px !important;
+                }
+                #question-text {
+                    font-size: 1.25rem !important;
+                }
+                .lifeline-btn {
+                    padding: 8px 12px !important;
+                    font-size: 0.75rem !important;
+                    min-width: 80px !important;
+                }
+                .money-badge {
+                    font-size: 1.5rem !important;
+                    padding: 12px 20px !important;
+                }
+                .money-level {
+                    font-size: 0.95rem !important;
+                    padding: 10px 16px !important;
+                }
+                .money-level.current {
+                    font-size: 1.1rem !important;
+                }
+            }
+        </style>
+    </head>
+    <body class="min-h-screen">
+        <div
+            id="game-container"
+            class="container max-w-7xl mx-auto p-6 md:p-8 lg:p-10 relative min-h-screen flex flex-col"
+        >
+            <!-- Intro Screen -->
+            <div
+                id="intro-screen"
+                class="flex-1 flex flex-col items-center justify-center text-center py-8 md:py-12"
+            >
+                <!-- Custom SVG Logo -->
+                <div class="mb-8 md:mb-12">
+                    <svg width="300" height="300" viewBox="0 0 300 300" class="intro-logo">
+                        <!-- Outer Circle -->
+                        <circle cx="150" cy="150" r="140" fill="url(#goldGradient)" opacity="0.1"/>
+                        <circle cx="150" cy="150" r="120" fill="none" stroke="url(#goldGradient)" stroke-width="3"/>
+                        
+                        <!-- Inner Circle -->
+                        <circle cx="150" cy="150" r="100" fill="url(#blueGradient)"/>
+                        
+                        <!-- Dollar Sign -->
+                        <text x="150" y="195" font-family="Arial, sans-serif" font-size="120" font-weight="bold" fill="url(#goldGradient)" text-anchor="middle">$</text>
+                        
+                        <!-- Shine Effect -->
+                        <path d="M 100 80 Q 150 100 200 80" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2" stroke-linecap="round"/>
+                        
+                        <!-- Gradients -->
+                        <defs>
+                            <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#fbbf24;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#f59e0b;stop-opacity:1" />
+                            </linearGradient>
+                            <linearGradient id="blueGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#1e3a8a;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#1e40af;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+
+                <h1
+                    class="text-3xl md:text-4xl lg:text-5xl font-black mb-4 text-yellow-400 game-title"
+                >
+                    Who Wants to Be a
+                </h1>
+                <h1
+                    class="text-5xl md:text-6xl lg:text-7xl font-black mb-8 md:mb-12 text-yellow-400 game-title"
+                    style="text-shadow: 0 0 30px rgba(251, 191, 36, 0.8);"
+                >
+                    MILLIONAIRE?
+                </h1>
+                
+                <div class="flex flex-col items-center gap-4">
+                    <button
+                        id="start-btn"
+                        class="btn-lg pulse-effect text-xl md:text-2xl px-12 py-5 font-bold"
+                        style="background: linear-gradient(135deg, #10b981, #059669) !important; border: 3px solid #34d399; box-shadow: 0 10px 40px rgba(16, 185, 129, 0.6);"
+                    >
+                        🎯 START GAME
+                    </button>
+                    <button
+                        id="custom-questions-btn"
+                        class="btn-secondary text-base md:text-lg px-8 py-3"
+                        style="background: linear-gradient(135deg, #6366f1, #4f46e5) !important; border: 2px solid #818cf8;"
+                    >
+                        ✨ Customize Questions
+                    </button>
+                    <p class="text-gray-400 text-sm md:text-base mt-2">Answer 16 questions to win $2,000,000!</p>
+                </div>
+            </div>
+
+            <!-- Game Screen (hidden initially) -->
+            <div id="game-screen" class="hidden flex-1 flex flex-col max-w-7xl w-full mx-auto">
+                <!-- Top Bar with Money and Lifelines -->
+                <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mb-6">
+                    <div class="flex items-center gap-4">
+                        <div id="money-display" class="money-badge px-6 py-3 rounded-xl shadow-2xl">
+                            $0
+                        </div>
+                    </div>
+                    <div id="lifelines" class="flex space-x-3">
+                        <button id="fifty-fifty" class="btn-secondary lifeline-btn" title="50:50">
+                            50:50
+                        </button>
+                        <button id="phone-friend" class="btn-secondary lifeline-btn" title="Phone a Friend">
+                            📞 Friend
+                        </button>
+                        <button id="ask-audience" class="btn-secondary lifeline-btn" title="Ask the Audience">
+                            👥 Audience
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Main Content Area -->
+                <div class="flex-1 flex flex-col lg:flex-row gap-8">
+                    <!-- Left: Question and Answers -->
+                    <div class="flex-1 flex flex-col gap-5">
+                        <!-- Question Card -->
+                        <div id="question-container" class="card w-full">
+                            <header class="text-center">
+                                <h2 id="question-text" class="text-xl md:text-2xl lg:text-3xl font-bold leading-tight" style="color: white !important;">
+                                    Question goes here?
+                                </h2>
+                            </header>
+                        </div>
+
+                        <!-- Answer Buttons -->
+                        <div class="grid grid-cols-1 gap-4">
+                            <button class="btn-secondary answer-btn" data-index="0">
+                                A: Answer 1
+                            </button>
+                            <button class="btn-secondary answer-btn" data-index="1">
+                                B: Answer 2
+                            </button>
+                            <button class="btn-secondary answer-btn" data-index="2">
+                                C: Answer 3
+                            </button>
+                            <button class="btn-secondary answer-btn" data-index="3">
+                                D: Answer 4
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Money Ladder -->
+                    <div class="lg:w-80 flex flex-col">
+                        <div class="card h-full">
+                            <header class="text-center">
+                                <h3 class="text-lg font-bold" style="color: #fbbf24 !important;">Prize Ladder</h3>
+                            </header>
+                            <section>
+                                <div id="money-ladder" class="flex flex-col-reverse gap-1">
+                                    <!-- Money ladder will be populated by JS -->
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Result Screen (hidden initially) -->
+            <div
+                id="result-screen"
+                class="hidden flex-1 flex flex-col items-center justify-center text-center py-8 md:py-12"
+            >
+                <h2
+                    id="result-title"
+                    class="text-3xl md:text-4xl lg:text-5xl font-bold mb-4 md:mb-6 text-yellow-400 game-title"
+                >
+                    Game Over!
+                </h2>
+                <div class="card mb-6 md:mb-10 w-full max-w-lg">
+                    <section>
+                        <p
+                            id="result-message"
+                            class="text-3xl font-bold text-center"
+                        >
+                            You won: $0
+                        </p>
+                    </section>
+                </div>
+                <button id="play-again-btn" class="btn-lg">Play Again</button>
+            </div>
+
+            <!-- Lifeline Modals using Basecoat Dialog -->
+            <dialog id="phone-friend-modal" class="dialog" aria-labelledby="phone-title">
+                <article>
+                    <header>
+                        <h2 id="phone-title">📞 Phone a Friend</h2>
+                        <p>Get help from your friend</p>
+                        <button
+                            onclick="document.getElementById('phone-friend-modal').close()"
+                            class="btn-icon absolute top-4 right-4"
+                        >
+                            <span>✕</span>
+                        </button>
+                    </header>
+                    <section>
+                        <p id="phone-friend-answer" class="text-xl mb-4 text-center">
+                            Your friend thinks the answer is...
+                        </p>
+                    </section>
+                    <footer>
+                        <button
+                            class="btn"
+                            onclick="document.getElementById('phone-friend-modal').close()"
+                        >
+                            Got it!
+                        </button>
+                    </footer>
+                </article>
+            </dialog>
+
+            <dialog id="audience-modal" class="dialog" aria-labelledby="audience-title">
+                <article>
+                    <header>
+                        <h2 id="audience-title">👥 Ask the Audience</h2>
+                        <p>See what the audience thinks</p>
+                        <button
+                            onclick="document.getElementById('audience-modal').close()"
+                            class="btn-icon absolute top-4 right-4"
+                        >
+                            <span>✕</span>
+                        </button>
+                    </header>
+                    <section>
+                        <div
+                            id="audience-results"
+                            class="grid grid-cols-4 gap-2 mb-4"
+                        >
+                            <div class="audience-bar">
+                                <div class="bar-label">A</div>
+                                <div class="bar-container">
+                                    <div class="bar" style="height: 0%"></div>
+                                </div>
+                                <div class="bar-percent">0%</div>
+                            </div>
+                            <div class="audience-bar">
+                                <div class="bar-label">B</div>
+                                <div class="bar-container">
+                                    <div class="bar" style="height: 0%"></div>
+                                </div>
+                                <div class="bar-percent">0%</div>
+                            </div>
+                            <div class="audience-bar">
+                                <div class="bar-label">C</div>
+                                <div class="bar-container">
+                                    <div class="bar" style="height: 0%"></div>
+                                </div>
+                                <div class="bar-percent">0%</div>
+                            </div>
+                            <div class="audience-bar">
+                                <div class="bar-label">D</div>
+                                <div class="bar-container">
+                                    <div class="bar" style="height: 0%"></div>
+                                </div>
+                                <div class="bar-percent">0%</div>
+                            </div>
+                        </div>
+                    </section>
+                    <footer>
+                        <button
+                            class="btn"
+                            onclick="document.getElementById('audience-modal').close()"
+                        >
+                            Got it!
+                        </button>
+                    </footer>
+                </article>
+            </dialog>
+
+            <!-- Custom Questions Modal -->
+            <dialog id="custom-questions-modal" class="dialog" aria-labelledby="custom-title" aria-describedby="custom-desc">
+                <article>
+                    <header>
+                        <h2 id="custom-title" style="color: #fbbf24 !important;">✨ Customize Your Questions</h2>
+                        <p id="custom-desc" style="color: #e5e7eb !important;">Describe what type of questions you'd like to answer</p>
+                        <button
+                            onclick="document.getElementById('custom-questions-modal').close()"
+                            class="btn-icon absolute top-4 right-4"
+                        >
+                            <span>✕</span>
+                        </button>
+                    </header>
+                    <section>
+                        <div class="mb-4">
+                            <label for="question-prompt" class="label" style="color: #e5e7eb !important; display: block; margin-bottom: 8px;">What topics or difficulty level do you want?</label>
+                            <textarea
+                                id="question-prompt"
+                                class="input"
+                                rows="4"
+                                placeholder="Example: Generate 16 questions about world history, ranging from easy to hard. Include questions about ancient civilizations, world wars, and famous historical figures."
+                                style="width: 100%; background: rgba(30, 58, 138, 0.5); border: 2px solid rgba(59, 130, 246, 0.4); color: white; padding: 12px; border-radius: 8px; resize: vertical;"
+                            ></textarea>
+                        </div>
+                        <div class="mb-4">
+                            <label class="label" style="color: #e5e7eb !important; display: block; margin-bottom: 8px;">API Key (Optional - uses Ollama)</label>
+                            <input
+                                type="password"
+                                id="api-key-input"
+                                class="input"
+                                placeholder="Leave empty to use default"
+                                style="width: 100%; background: rgba(30, 58, 138, 0.5); border: 2px solid rgba(59, 130, 246, 0.4); color: white; padding: 12px; border-radius: 8px;"
+                            />
+                        </div>
+                        <div id="generation-status" style="display: none; padding: 12px; border-radius: 8px; margin-bottom: 12px;">
+                            <p id="status-message" style="color: #e5e7eb;"></p>
+                        </div>
+                    </section>
+                    <footer>
+                        <button
+                            id="cancel-custom-btn"
+                            class="btn-outline"
+                            onclick="document.getElementById('custom-questions-modal').close()"
+                        >
+                            Cancel
+                        </button>
+                        <button id="generate-questions-btn" class="btn">
+                            🤖 Generate Questions
+                        </button>
+                    </footer>
+                </article>
+            </dialog>
+
+            <!-- Final Answer Confirmation Modal -->
+            <dialog id="final-answer-modal" class="dialog final-answer-modal" aria-labelledby="final-title" aria-describedby="final-desc">
+                <article>
+                    <header>
+                        <h2
+                            id="final-title"
+                            class="text-2xl md:text-3xl text-yellow-400 game-title"
+                        >
+                            Final Answer?
+                        </h2>
+                        <p id="final-desc" class="text-lg">
+                            Are you sure this is your final answer?
+                        </p>
+                        <button
+                            id="final-answer-close"
+                            onclick="document.getElementById('final-answer-modal').close()"
+                            class="btn-icon absolute top-4 right-4"
+                            title="Close modal"
+                        >
+                            <span>✕</span>
+                        </button>
+                    </header>
+                    <section>
+                        <div class="text-center mb-6">
+                            <p class="text-lg md:text-xl font-medium mb-3" style="color: #e5e7eb !important;">
+                                Your selected answer:
+                            </p>
+                            <div
+                                id="selected-answer-display"
+                                class="inline-block px-6 py-3 rounded-lg text-lg shadow-lg"
+                                style="background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1f2937; font-weight: 800;"
+                            >
+                                A: Answer Text
+                            </div>
+                        </div>
+                        <p
+                            class="text-center text-base md:text-lg mb-6"
+                            style="color: #e5e7eb !important;"
+                        >
+                            Once you confirm, your answer will be locked in!
+                        </p>
+                    </section>
+                    <footer>
+                        <button
+                            id="confirm-no"
+                            class="btn-outline"
+                        >
+                            No, Let Me Think
+                        </button>
+                        <button
+                            id="confirm-yes"
+                            class="btn"
+                        >
+                            Yes, Lock It In!
+                        </button>
+                    </footer>
+                </article>
+            </dialog>
+        </div>
+
+        <audio
+            id="intro-music"
+            src="https://www.myinstants.com/media/sounds/commerical-break_Y4XSekK.mp3"
+            preload="none"
+        ></audio>
+        <audio
+            id="question-sound"
+            src="https://www.myinstants.com/media/sounds/question3_2.mp3"
+            preload="none"
+            loop
+        ></audio>
+        <audio
+            id="correct-sound"
+            src="https://www.myinstants.com/media/sounds/rizz-sound-effect.mp3"
+            preload="none"
+        ></audio>
+        <audio
+            id="wrong-sound"
+            src="https://www.myinstants.com/media/sounds/spongebob-fail.mp3"
+            preload="none"
+        ></audio>
+        <audio
+            id="final-answer-sound"
+            src="https://www.myinstants.com/media/sounds/correct-answer-sound-effect-19.mp3"
+            preload="none"
+        ></audio>
+        <audio
+            id="phone-ring-sound"
+            src="https://www.myinstants.com/media/sounds/phone-ringing.mp3"
+            preload="none"
+        ></audio>
+
+        <script src="script.js" defer></script>
+    </body>
+</html>
